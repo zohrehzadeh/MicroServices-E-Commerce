@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MyShop.Api/MyShop.Api.csproj" />
+    <Project Path="src/MyShop.AppHost/MyShop.AppHost.csproj" />
+    <Project Path="src/MyShop.ServiceDefaults/MyShop.ServiceDefaults.csproj" />
+  </Folder>
+</Solution>
