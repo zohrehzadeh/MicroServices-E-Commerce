@@ -1,48 +1,29 @@
-import { useState, useEffect } from 'react'
-import './App.css'
-import type { ProductResponse } from './types/ProductResponse'
-import { getProducts } from '../services/products'
+import { useState } from 'react'
+import { ThemeProvider } from '@mui/material/styles'
+import CssBaseline from '@mui/material/CssBaseline'
+import Typography from '@mui/material/Typography'
+import { theme } from '../styles/theme'
+import AppLayout from './layout/AppLayout.tsx'
+import type { PageKey } from './layout/AppLayout.tsx'
+import ProductsPage from './features/catalog/ProductsPage.tsx'
 
-function App() {
-  const [products, setProducts] = useState<ProductResponse[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    setLoading(true)
-    getProducts()
-      .then((data: ProductResponse[]) => {
-        setProducts(data)
-        setLoading(false)
-      })
-      .catch((err: Error) => {
-        setError(err.message)
-        setLoading(false)
-      })
-  }, [])
+export default function App() {
+  const [page, setPage] = useState<PageKey>('products')
 
   return (
-    <main>
-      <h1>My Shop</h1>
-      {loading && <p>Loading...</p>}
-      {error && <p>Error: {error}</p>}
-      {products && products.length === 0 ? <p>No products yet.</p> : (
-        <ul>
-          {products?.map((product) => (
-            <li key={product.id}>
-              <h2>{product.name}</h2>
-              <p>{product.description}</p>
-              <p>
-                {new Intl.NumberFormat("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                }).format(product.price)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <AppLayout page={page} onNavigate={setPage}>
+        {page === 'products' && <ProductsPage />}
+        {page === 'home' && <Typography variant="h5">Welcome to MyShop</Typography>}
+        {page === 'cart' && <Typography variant="h5">Shopping Cart — coming in section 12</Typography>}
+        {page === 'orders' && <Typography variant="h5">Orders — coming in section 12</Typography>}
+        {page === 'about' && (
+          <Typography variant="body1">
+            MyShop — a .NET 10, React, and SQL Server monolith with Aspire orchestration.
+          </Typography>
+        )}
+      </AppLayout>
+    </ThemeProvider>
   )
 }
-
-export default App
