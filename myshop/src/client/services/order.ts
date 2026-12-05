@@ -1,9 +1,15 @@
 import axios from 'axios'
 import { httpClient } from "../src/lib/httpClient";
 import type { OrderSummary } from "../src/types/orderSummary";
+import type { OrderDetail } from "../src/types/order";
 
 export async function getOrders(signal?: AbortSignal): Promise<OrderSummary[]> {
   const response = await httpClient.get<OrderSummary[]>('/order', { signal })
+  return response.data
+}
+
+export async function getOrder(id: string, signal?: AbortSignal): Promise<OrderDetail> {
+  const response = await httpClient.get<OrderDetail>(`/order/${id}`, { signal })
   return response.data
 }
 
