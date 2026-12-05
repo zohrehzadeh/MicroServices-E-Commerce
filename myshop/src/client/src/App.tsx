@@ -6,6 +6,8 @@ import { theme } from '../styles/theme'
 import AppLayout from './layout/AppLayout.tsx'
 import type { PageKey } from './layout/AppLayout.tsx'
 import ProductsPage from './features/catalog/ProductsPage.tsx'
+import CartPage from './features/basket/CartPage.tsx'
+import OrdersPage from './features/orders/OrdersPage.tsx'
 
 export default function App() {
   const [page, setPage] = useState<PageKey>('products')
@@ -16,8 +18,8 @@ export default function App() {
       <AppLayout page={page} onNavigate={setPage}>
         {page === 'products' && <ProductsPage />}
         {page === 'home' && <Typography variant="h5">Welcome to MyShop</Typography>}
-        {page === 'cart' && <Typography variant="h5">Shopping Cart — coming in section 12</Typography>}
-        {page === 'orders' && <Typography variant="h5">Orders — coming in section 12</Typography>}
+        {page === 'cart' && <CartPage/>}
+        {page === 'orders' && <OrdersPage />}
         {page === 'about' && (
           <Typography variant="body1">
             MyShop — a .NET 10, React, and SQL Server monolith with Aspire orchestration.

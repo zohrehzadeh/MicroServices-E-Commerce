@@ -48,7 +48,7 @@ namespace MyShop.Api.Features.Basket
                 }
                 else
                 {
-                    cart.Items.Add(new ShoppingCartItem
+                    var item = new ShoppingCartItem
                     {
                         Id = Guid.NewGuid(),
                         ShoppingCartId = cart.Id,
@@ -57,7 +57,9 @@ namespace MyShop.Api.Features.Basket
                         Price = product.Price,
                         Quantity = request.Quantity,
                         Color = request.Color ?? string.Empty
-                    });
+                    };
+                    cart.Items.Add(item);
+                    db.OrderItems.Add(item);
                 }
 
                 await db.SaveChangesAsync(cancellationToken);
@@ -151,9 +153,11 @@ namespace MyShop.Api.Features.Basket
             {
                 Id = x.Id,
                 ProductId = x.ProductId,
+                ProductName = x.ProductName,
                 Quantity = x.Quantity,
                 Price = x.Price
-            })]
+            })],
+            Total = cart.TotalPrice
         };
     }
 }

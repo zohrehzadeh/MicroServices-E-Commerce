@@ -6,6 +6,7 @@ import {
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart'
 import { getProducts } from '../../../services/products'
 import type { Product } from '../../types/ProductResponse'
+import { addCartItem, cartErrorMessage } from '../../../services/shoppingCart'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
@@ -14,6 +15,15 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[] | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+
+  const handleAdd = async (product: Product) => {
+    try {
+      await addCartItem(product.id, 1)
+      setNotice(`${product.name} added to cart`)
+    } catch (error) {
+      setNotice(cartErrorMessage(error, `Could not add ${product.name}`))
+    }
+  }
 
   useEffect(() => {
     getProducts()
@@ -57,7 +67,7 @@ export default function ProductsPage() {
                       '&:hover': { bgcolor: 'primary.main', color: 'primary.contrastText', borderColor: 'primary.main' },
                     }}
                     startIcon={<AddShoppingCartIcon />}
-                    onClick={() => setNotice(`${product.name} — Added to the cart`)}
+                    onClick={() => handleAdd(product)}
                   >
                     Add to Cart
                   </Button>

@@ -4,5 +4,6 @@ namespace MyShop.Api.Dtos
     {
         public Guid Id { get; set; }
         public IReadOnlyList<ShoppingCartItemResponse> Items { get; set; } = [];
+        public decimal Total { get; set; }
     }
 }
