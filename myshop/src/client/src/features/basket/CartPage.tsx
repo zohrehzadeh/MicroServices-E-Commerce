@@ -1,23 +1,27 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
-  DialogTitle, IconButton, Snackbar, Table, TableBody, TableCell,
-  TableHead, TableRow, TextField, Typography,
+  Alert, Box, Button, Card, CardContent, CircularProgress, Dialog,
+  DialogActions, DialogContent, DialogTitle, Divider, IconButton, Paper,
+  Snackbar, Table, TableBody, TableCell, TableContainer, TableHead,
+  TableRow, TextField, Typography,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import RemoveIcon from '@mui/icons-material/Remove'
 import DeleteIcon from '@mui/icons-material/Delete'
 
-import { cartErrorMessage, getCart, removeCartItem, updateCartItem } from '../../../services/shoppingCart'
+import { cartErrorMessage } from '../../../services/shoppingCart'
 import { checkout, orderErrorMessage } from '../../../services/order'
 import type { CheckoutForm } from '../../../services/order'
-import type { Cart } from '../../types/cart'
+import { useAppDispatch, useAppSelector } from '../../store/store'
+import { changeItemQuantity, fetchCart, removeItem, selectCart } from './cartSlice'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
 
 export default function CartPage() {
-  const [cart, setCart] = useState<Cart | null>(null)
+  const cart = useAppSelector(selectCart)
+  const { status, error: loadError } = useAppSelector(state => state.cart)
+  const dispatch = useAppDispatch()
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [checkoutOpen, setCheckoutOpen] = useState(false)
@@ -26,27 +30,13 @@ export default function CartPage() {
     firstName: '', lastName: '', emailAddress: '', addressLine: '',
   })
 
-  const load = useCallback(async (signal?: AbortSignal) => {
-    try {
-      setCart(await getCart(signal))
-      setError('')
-    } catch (error) {
-      if (!signal?.aborted) {
-        setError(cartErrorMessage(error, 'Unable to load cart'))
-      }
-    }
-  }, [])
-
   useEffect(() => {
-    const controller = new AbortController()
-    void load(controller.signal)
-    return () => controller.abort()
-  }, [load])
+    void dispatch(fetchCart())
+  }, [dispatch])
 
   const changeQuantity = async (itemId: string, quantity: number) => {
     try {
-      await updateCartItem(itemId, quantity)
-      await load()
+      await dispatch(changeItemQuantity({ itemId, quantity })).unwrap()
     } catch (error) {
       setError(cartErrorMessage(error, 'Unable to update quantity'))
     }
@@ -54,8 +44,7 @@ export default function CartPage() {
 
   const remove = async (itemId: string) => {
     try {
-      await removeCartItem(itemId)
-      await load()
+      await dispatch(removeItem(itemId)).unwrap()
     } catch (error) {
       setError(cartErrorMessage(error, 'Unable to remove item'))
     }
@@ -67,7 +56,7 @@ export default function CartPage() {
       const { orderId } = await checkout(form)
       setCheckoutOpen(false)
       setNotice(`Order ${orderId} placed`)
-      await load()
+      await dispatch(fetchCart()).unwrap()
     } catch (error) {
       setError(orderErrorMessage(error, 'Unable to place order'))
     } finally {
@@ -76,63 +65,103 @@ export default function CartPage() {
   }
 
   if (error) return <Alert severity="error">{error}</Alert>
+  if (status === 'error') return <Alert severity="error">{loadError}</Alert>
   if (cart === null) return <CircularProgress aria-label="Loading cart" />
   if (cart.items.length === 0) return <Typography>Your cart is empty.</Typography>
 
+  const itemCount = cart.items.reduce((sum, item) => sum + item.quantity, 0)
+
   return (
-    <>
+     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2 }}>
       <Typography variant="h5" sx={{ mb: 2 }}>Shopping Cart</Typography>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Product</TableCell>
-            <TableCell align="right">Price</TableCell>
-            <TableCell align="center">Quantity</TableCell>
-            <TableCell align="right">Subtotal</TableCell>
-            <TableCell align="right"></TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {cart.items.map(item => (
-            <TableRow key={item.id}>
-              <TableCell>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  {item.imageUrl && <img src={`/images/${item.imageUrl}`} alt={item.productName} width={40} height={40} />}
-                  {item.productName}
-                </Box>
-              </TableCell>
-              <TableCell align="right">{formatPrice(item.price)}</TableCell>
-              <TableCell align="center">
-                <IconButton
-                  size="small"
-                  disabled={item.quantity <= 1}
-                  onClick={() => void changeQuantity(item.id, item.quantity - 1)}
-                >
-                  <RemoveIcon fontSize="small" />
-                </IconButton>
-                {item.quantity}
-                <IconButton
-                  size="small"
-                  disabled={item.quantity >= 100}
-                  onClick={() => void changeQuantity(item.id, item.quantity + 1)}
-                >
-                  <AddIcon fontSize="small" />
-                </IconButton>
-              </TableCell>
-              <TableCell align="right">{formatPrice(item.price * item.quantity)}</TableCell>
-              <TableCell align="right">
-                <IconButton size="small" onClick={() => void remove(item.id)} aria-label="Remove item">
-                  <DeleteIcon fontSize="small" />
-                </IconButton>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 2 }}>
-        <Typography variant="h6">Total: {formatPrice(cart.total)}</Typography>
-        <Button variant="contained" onClick={() => setCheckoutOpen(true)}>Checkout</Button>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'flex-start' }}>
+        <TableContainer component={Paper} variant="outlined" sx={{ flex: '1 1 560px' }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 600 }}>Product</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 600 }}>Price</TableCell>
+                <TableCell align="center" sx={{ fontWeight: 600 }}>Quantity</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 600 }}>Subtotal</TableCell>
+                <TableCell align="right"></TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {cart.items.map(item => (
+                <TableRow key={item.id} hover sx={{ '&:last-child td': { borderBottom: 0 } }}>
+                  <TableCell>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      {item.imageUrl && (
+                        <img
+                          src={`/images/${item.imageUrl}`}
+                          alt={item.productName}
+                          width={40}
+                          height={40}
+                          style={{ borderRadius: 8, objectFit: 'cover' }}
+                        />
+                      )}
+                      {item.productName}
+                    </Box>
+                  </TableCell>
+                  <TableCell align="right">{formatPrice(item.price)}</TableCell>
+                  <TableCell align="center">
+                    <IconButton
+                      size="small"
+                      disabled={item.quantity <= 1}
+                      onClick={() => void changeQuantity(item.id, item.quantity - 1)}
+                    >
+                      <RemoveIcon fontSize="small" />
+                    </IconButton>
+                    {item.quantity}
+                    <IconButton
+                      size="small"
+                      disabled={item.quantity >= 100}
+                      onClick={() => void changeQuantity(item.id, item.quantity + 1)}
+                    >
+                      <AddIcon fontSize="small" />
+                    </IconButton>
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 600 }}>
+                    {formatPrice(item.price * item.quantity)}
+                  </TableCell>
+                  <TableCell align="right">
+                    <IconButton size="small" onClick={() => void remove(item.id)} aria-label="Remove item">
+                      <DeleteIcon fontSize="small" />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        <Card variant="outlined" sx={{ flex: '0 0 300px', position: 'sticky', top: 88 }}>
+          <CardContent>
+            <Typography variant="h6" sx={{ mb: 2 }}>Order summary</Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+              <Typography sx={{ color: 'text.secondary' }}>
+                Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+              </Typography>
+              <Typography>{formatPrice(cart.total)}</Typography>
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+              <Typography sx={{ color: 'text.secondary' }}>Shipping</Typography>
+              <Typography>Free</Typography>
+            </Box>
+            <Divider sx={{ my: 1.5 }} />
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Total</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                {formatPrice(cart.total)}
+              </Typography>
+            </Box>
+            <Button variant="contained" fullWidth size="large" onClick={() => setCheckoutOpen(true)}>
+              Proceed to checkout
+            </Button>
+          </CardContent>
+        </Card>
       </Box>
+
       <Dialog open={checkoutOpen} onClose={() => !placing && setCheckoutOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle>Checkout</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
@@ -165,6 +194,6 @@ export default function CartPage() {
         </DialogActions>
       </Dialog>
       <Snackbar open={!!notice} autoHideDuration={4000} onClose={() => setNotice('')} message={notice} />
-    </>
+    </Box>
   )
 }
