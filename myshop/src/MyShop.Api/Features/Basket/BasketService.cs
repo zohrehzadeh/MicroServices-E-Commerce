@@ -59,7 +59,7 @@ namespace MyShop.Api.Features.Basket
                         Color = request.Color ?? string.Empty
                     };
                     cart.Items.Add(item);
-                    db.OrderItems.Add(item);
+                    db.CartItems.Add(item);
                 }
 
                 await db.SaveChangesAsync(cancellationToken);
@@ -76,7 +76,7 @@ namespace MyShop.Api.Features.Basket
         {
             try
             {
-                var item = await db.OrderItems.FindAsync([itemId], cancellationToken);
+                var item = await db.CartItems.FindAsync([itemId], cancellationToken);
                 if (item is null)
                 {
                     if (logger.IsEnabled(LogLevel.Information))
@@ -109,7 +109,7 @@ namespace MyShop.Api.Features.Basket
         {
             try
             {
-                var item = await db.OrderItems.FindAsync([itemId], cancellationToken);
+                var item = await db.CartItems.FindAsync([itemId], cancellationToken);
                 if (item is null)
                 {
                     if (logger.IsEnabled(LogLevel.Information))
@@ -119,7 +119,7 @@ namespace MyShop.Api.Features.Basket
                     return false;
                 }
 
-                db.OrderItems.Remove(item);
+                db.CartItems.Remove(item);
                 await db.SaveChangesAsync(cancellationToken);
                 return true;
             }

@@ -36,7 +36,16 @@ namespace MyShop.Api.Features.Checkout
                     LastName = request.LastName,
                     EmailAddress = request.EmailAddress,
                     AddressLine = request.AddressLine,
-                    TotalPrice = cart.TotalPrice
+                    TotalPrice = cart.TotalPrice,
+                    CreatedAt = DateTime.UtcNow,
+                    Items = [.. cart.Items.Select(i => new OrderItem
+                    {
+                        Id = Guid.NewGuid(),
+                        ProductId = i.ProductId,
+                        ProductName = i.ProductName,
+                        Price = i.Price,
+                        Quantity = i.Quantity
+                    })]
                 };
 
                 db.Orders.Add(order);

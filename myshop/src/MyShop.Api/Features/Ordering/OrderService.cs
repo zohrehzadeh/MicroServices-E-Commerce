@@ -16,10 +16,12 @@ namespace MyShop.Api.Features.Ordering
             {
                 return await db.Orders
                     .Where(o => o.UserName == UserName)
+                    .OrderByDescending(o => o.CreatedAt)
                     .Select(o => new OrderSummaryResponse
                     {
                         Id = o.Id,
-                        TotalPrice = o.TotalPrice
+                        TotalPrice = o.TotalPrice,
+                        CreatedAt = o.CreatedAt
                     })
                     .ToListAsync(cancellationToken);
             }
@@ -34,7 +36,9 @@ namespace MyShop.Api.Features.Ordering
         {
             try
             {
-                var order = await db.Orders.FindAsync([id], cancellationToken);
+                var order = await db.Orders
+                    .Include(o => o.Items)
+                    .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
 
                 if (order is null || order.UserName != UserName)
                 {
@@ -49,7 +53,16 @@ namespace MyShop.Api.Features.Ordering
                 {
                     Id = order.Id,
                     UserName = order.UserName,
-                    TotalPrice = order.TotalPrice
+                    TotalPrice = order.TotalPrice,
+                    CreatedAt = order.CreatedAt,
+                    Items = [.. order.Items.Select(x => new ShoppingCartItemResponse
+                    {
+                        Id = x.Id,
+                        ProductId = x.ProductId,
+                        ProductName = x.ProductName,
+                        Quantity = x.Quantity,
+                        Price = x.Price
+                    })]
                 };
             }
             catch (Exception ex)

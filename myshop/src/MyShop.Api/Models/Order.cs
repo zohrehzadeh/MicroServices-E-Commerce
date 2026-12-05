@@ -7,6 +7,8 @@ namespace MyShop.Api.Models
         public Guid Id { get; set; }
         public string UserName { get; set; } = default!;
         public decimal TotalPrice { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public List<OrderItem> Items { get; set; } = new();
 
         // Address
         [Required(ErrorMessage = "First Name is required.")]

@@ -4,5 +4,6 @@ namespace MyShop.Api.Dtos
     {
         public Guid Id { get; set; }
         public decimal TotalPrice { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

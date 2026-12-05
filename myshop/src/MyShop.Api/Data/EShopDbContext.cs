@@ -7,7 +7,8 @@ namespace MyShop.Api.Data
     {
         public DbSet<Product> Products => Set<Product>();
         public DbSet<Order> Orders => Set<Order>();
-        public DbSet<ShoppingCartItem> OrderItems => Set<ShoppingCartItem>();
+        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+        public DbSet<ShoppingCartItem> CartItems => Set<ShoppingCartItem>();
         public DbSet<ShoppingCart> ShoppingCarts => Set<ShoppingCart>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -27,6 +28,14 @@ namespace MyShop.Api.Data
             order.Property(x => x.TotalPrice).HasPrecision(18, 2);
             order.ToTable("Orders", t =>
                 t.HasCheckConstraint("CK_Orders_TotalPrice", "[TotalPrice] >= 0"));
+            order.HasMany(o => o.Items)
+                .WithOne()
+                .HasForeignKey(i => i.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            var orderItem = modelBuilder.Entity<OrderItem>();
+            orderItem.Property(x => x.ProductName).HasMaxLength(200).IsRequired();
+            orderItem.Property(x => x.Price).HasPrecision(18, 2);
  
             var cart = modelBuilder.Entity<ShoppingCart>();
             cart.Property(x => x.UserName).HasMaxLength(200).IsRequired();
