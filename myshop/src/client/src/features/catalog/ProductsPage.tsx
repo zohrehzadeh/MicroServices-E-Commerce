@@ -40,11 +40,11 @@ export default function ProductsPage() {
   if (products === null) return <Skeleton variant="rounded" height={320} />
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>Products</Typography>
+    <>
+      <Typography variant="h5" sx={{ mb: 2, display: 'flex', justifyContent: 'center' }}>Products</Typography>
       {products.length === 0 ? <Typography>No products yet.</Typography> : (
         <TableContainer component={Paper} variant="outlined">
-          <Table size="small" stickyHeader>
+          <Table size="medium" stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell sx={{ fontWeight: 600 }}>Image</TableCell>
@@ -96,6 +96,6 @@ export default function ProductsPage() {
         </TableContainer>
       )}
       <Snackbar open={!!notice} autoHideDuration={2500} onClose={() => setNotice('')} message={notice} />
-    </Box>
+    </>
   )
 }

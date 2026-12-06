@@ -11,5 +11,9 @@ export interface OrderDetail {
   userName: string
   totalPrice: number
   createdAt: string
+  firstName: string
+  lastName: string
+  emailAddress: string
+  addressLine: string
   items: OrderItem[]
 }

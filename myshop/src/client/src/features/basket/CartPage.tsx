@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
-  Alert, Box, Button, Card, CardContent, CircularProgress, Dialog,
-  DialogActions, DialogContent, DialogTitle, Divider, IconButton, Paper,
-  Snackbar, Table, TableBody, TableCell, TableContainer, TableHead,
-  TableRow, TextField, Typography,
+  Alert, Box, Button, Card, CardContent, CircularProgress, Divider,
+  IconButton, Paper, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Typography,
 } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import RemoveIcon from '@mui/icons-material/Remove'
 import DeleteIcon from '@mui/icons-material/Delete'
 
 import { cartErrorMessage } from '../../../services/shoppingCart'
-import { checkout, orderErrorMessage } from '../../../services/order'
-import type { CheckoutForm } from '../../../services/order'
 import { useAppDispatch, useAppSelector } from '../../store/store'
 import { changeItemQuantity, fetchCart, removeItem, selectCart } from './cartSlice'
 
@@ -22,13 +20,8 @@ export default function CartPage() {
   const cart = useAppSelector(selectCart)
   const { status, error: loadError } = useAppSelector(state => state.cart)
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [placing, setPlacing] = useState(false)
-  const [form, setForm] = useState<CheckoutForm>({
-    firstName: '', lastName: '', emailAddress: '', addressLine: '',
-  })
 
   useEffect(() => {
     void dispatch(fetchCart())
@@ -47,20 +40,6 @@ export default function CartPage() {
       await dispatch(removeItem(itemId)).unwrap()
     } catch (error) {
       setError(cartErrorMessage(error, 'Unable to remove item'))
-    }
-  }
-
-  const placeOrder = async () => {
-    setPlacing(true)
-    try {
-      const { orderId } = await checkout(form)
-      setCheckoutOpen(false)
-      setNotice(`Order ${orderId} placed`)
-      await dispatch(fetchCart()).unwrap()
-    } catch (error) {
-      setError(orderErrorMessage(error, 'Unable to place order'))
-    } finally {
-      setPlacing(false)
     }
   }
 
@@ -135,7 +114,7 @@ export default function CartPage() {
           </Table>
         </TableContainer>
 
-        <Card variant="outlined" sx={{ flex: '0 0 300px', position: 'sticky', top: 88 }}>
+        <Card variant="outlined" sx={{ flex: '1 1 560px', position: 'sticky', top: 88 }}>
           <CardContent>
             <Typography variant="h6" sx={{ mb: 2 }}>Order summary</Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
@@ -155,45 +134,25 @@ export default function CartPage() {
                 {formatPrice(cart.total)}
               </Typography>
             </Box>
-            <Button variant="contained" fullWidth size="large" onClick={() => setCheckoutOpen(true)}>
-              Proceed to checkout
-            </Button>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Button
+                variant="outlined"
+                size="large"
+                onClick={() => navigate('/products')}
+              >
+                Continue shopping
+              </Button>
+              <Button
+                variant="contained"
+                size="large"
+                onClick={() => navigate('/checkout')}
+              >
+                Proceed to checkout
+              </Button>
+            </Box>
           </CardContent>
         </Card>
       </Box>
-
-      <Dialog open={checkoutOpen} onClose={() => !placing && setCheckoutOpen(false)} maxWidth="xs" fullWidth>
-        <DialogTitle>Checkout</DialogTitle>
-        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
-          <TextField
-            label="First name" required fullWidth value={form.firstName}
-            onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))}
-          />
-          <TextField
-            label="Last name" required fullWidth value={form.lastName}
-            onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))}
-          />
-          <TextField
-            label="Email" type="email" required fullWidth value={form.emailAddress}
-            onChange={e => setForm(f => ({ ...f, emailAddress: e.target.value }))}
-          />
-          <TextField
-            label="Address" required fullWidth value={form.addressLine}
-            onChange={e => setForm(f => ({ ...f, addressLine: e.target.value }))}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCheckoutOpen(false)} disabled={placing}>Cancel</Button>
-          <Button
-            variant="contained"
-            onClick={() => void placeOrder()}
-            disabled={placing || !form.firstName || !form.lastName || !form.emailAddress || !form.addressLine}
-          >
-            Place order
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <Snackbar open={!!notice} autoHideDuration={4000} onClose={() => setNotice('')} message={notice} />
     </Box>
   )
 }

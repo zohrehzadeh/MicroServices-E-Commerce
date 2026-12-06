@@ -20,8 +20,13 @@ namespace MyShop.Api.Features.Ordering
                     .Select(o => new OrderSummaryResponse
                     {
                         Id = o.Id,
+                        UserName = o.UserName,
                         TotalPrice = o.TotalPrice,
-                        CreatedAt = o.CreatedAt
+                        CreatedAt = o.CreatedAt,
+                        FirstName = o.FirstName,
+                        LastName = o.LastName,
+                        EmailAddress = o.EmailAddress,
+                        AddressLine = o.AddressLine
                     })
                     .ToListAsync(cancellationToken);
             }
@@ -55,6 +60,10 @@ namespace MyShop.Api.Features.Ordering
                     UserName = order.UserName,
                     TotalPrice = order.TotalPrice,
                     CreatedAt = order.CreatedAt,
+                    FirstName = order.FirstName,
+                    LastName = order.LastName,
+                    EmailAddress = order.EmailAddress,
+                    AddressLine = order.AddressLine,
                     Items = [.. order.Items.Select(x => new ShoppingCartItemResponse
                     {
                         Id = x.Id,

@@ -149,6 +149,7 @@ namespace MyShop.Api.Features.Basket
         private static CartResponse ToResponse(ShoppingCart cart) => new()
         {
             Id = cart.Id,
+            UserName = cart.UserName,
             Items = [.. cart.Items.Select(x => new ShoppingCartItemResponse
             {
                 Id = x.Id,

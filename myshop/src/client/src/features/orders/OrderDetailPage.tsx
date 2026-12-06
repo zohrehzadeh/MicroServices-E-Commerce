@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import {
-  Alert, Button, CircularProgress, Divider, Paper, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, Typography,
+  Alert, Box, Button, CircularProgress,  Paper, Table, TableBody,
+  TableCell, TableContainer, TableFooter, TableHead, TableRow, Typography,
 } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 
@@ -29,9 +29,9 @@ export default function OrderDetailPage() {
     const controller = new AbortController()
     getOrder(id, controller.signal)
       .then(setOrder)
-      .catch((cause: unknown) => {
+      .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setError(orderErrorMessage(cause, 'Unable to load order'))
+          setError(orderErrorMessage(error, 'Unable to load order'))
         }
       })
     return () => controller.abort()
@@ -42,17 +42,10 @@ export default function OrderDetailPage() {
 
   return (
     <>
-      <Button
-        component={RouterLink}
-        to="/orders"
-        startIcon={<ArrowBackIcon />}
-        sx={{ mb: 2 }}
-      >
-        Back to orders
-      </Button>
+
       <Typography variant="h5" sx={{ mb: 1 }}>Order {order.id}</Typography>
       <Typography sx={{ color: 'text.secondary', mb: 3 }}>
-        Customer: {order.userName} · {formatDate(order.createdAt)}
+        {order.firstName} {order.lastName} · {order.emailAddress} · {order.addressLine} · {formatDate(order.createdAt)}
       </Typography>
 
       {order.items.length > 0 && (
@@ -78,14 +71,43 @@ export default function OrderDetailPage() {
                 </TableRow>
               ))}
             </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={3} align="left">
+                  <Button
+                    component={RouterLink}
+                    to="/orders"
+                    variant="outlined"
+                    startIcon={<ArrowBackIcon />}
+                  >
+                    Back to orders
+                  </Button>
+                </TableCell>
+                <TableCell colSpan={1} sx={{ fontWeight: 600 }}>
+                  Total:&nbsp;&nbsp;{formatPrice(order.totalPrice)}
+                </TableCell>
+              </TableRow>
+            </TableFooter>
           </Table>
         </TableContainer>
       )}
-
+{/* 
       <Divider sx={{ mb: 2 }} />
       <Typography variant="h6" sx={{ textAlign: 'right' }}>
         Total: {formatPrice(order.totalPrice)}
       </Typography>
+      <Button
+        component={RouterLink}
+        to="/orders"
+        variant="outlined"
+        startIcon={<ArrowBackIcon />}
+        sx={{
+          mb: 2,
+          '&:hover': { bgcolor: 'primary.main', color: 'primary.contrastText' },
+        }}
+      >
+        Back to orders
+      </Button> */}
     </>
   )
 }

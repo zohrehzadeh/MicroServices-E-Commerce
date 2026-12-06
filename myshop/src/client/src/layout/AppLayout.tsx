@@ -69,7 +69,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
       <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
         <Toolbar />
-        <Box sx={{ display: 'flex', flexDirection: 'row', gap: 2 }}>
+        <Box sx={{
+          display: 'flex', flexDirection: 'column', alignItems: 'stretch',
+          gap: 2, width: '100%', maxWidth: 1200, mx: 'auto',
+        }}>
           {children}
         </Box>
       </Box>

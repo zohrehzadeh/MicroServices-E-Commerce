@@ -10,6 +10,18 @@ export const theme = createTheme({
     fontFamily: '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   },
   shape: { borderRadius: 10 },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        outlined: {
+          '&:hover': {
+            backgroundColor: '#8b4513',
+            color: '#ffffff',
+          },
+        },
+      },
+    },
+  },
 })
 
 export const sidebarGradient =

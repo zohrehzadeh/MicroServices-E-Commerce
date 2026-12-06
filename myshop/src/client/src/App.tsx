@@ -9,6 +9,7 @@ import ProductsPage from './features/catalog/ProductsPage.tsx'
 import CartPage from './features/basket/CartPage.tsx'
 import OrdersPage from './features/orders/OrdersPage.tsx'
 import OrderDetailPage from './features/orders/OrderDetailPage.tsx'
+import CheckoutPage from './features/checkout/CheckoutPage.tsx'
 import { store } from './store/store.ts'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
               <Route path="/" element={<Typography variant="h5">Welcome to MyShop</Typography>} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/orders/:id" element={<OrderDetailPage />} />
               <Route

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Alert, Box, CircularProgress, Table, TableBody, TableCell,
+  Alert,  CircularProgress, Paper, Table, TableBody, TableCell,
+  TableContainer,
   TableHead, TableRow, Typography,
 } from '@mui/material'
 
@@ -40,16 +41,19 @@ export default function OrdersPage() {
   if (orders.length === 0) return <Typography>No orders yet.</Typography>
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2 }}>
-      <Typography variant="h5" sx={{ mb: 2 }}>Orders</Typography>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Order</TableCell>
-            <TableCell>Date</TableCell>
-            <TableCell align="right">Total</TableCell>
-          </TableRow>
-        </TableHead>
+    <>
+      <Typography variant="h5" sx={{ mb: 2, justifyContent: 'center', display: 'flex' }}>Orders</Typography>
+         <TableContainer component={Paper} variant="outlined">
+          <Table size="medium" >
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 600 }}>Customer</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Address</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 600 }}>Date</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 600 }}>Total</TableCell>
+              </TableRow>
+            </TableHead>
         <TableBody>
           {orders.map(order => (
             <TableRow
@@ -58,7 +62,11 @@ export default function OrdersPage() {
               onClick={() => navigate(`/orders/${order.id}`)}
               sx={{ cursor: 'pointer' }}
             >
-              <TableCell>{order.id}</TableCell>
+              <TableCell sx={{ fontWeight: 500 }}>
+                {order.firstName} {order.lastName}
+              </TableCell>
+              <TableCell sx={{ color: 'text.secondary' }}>{order.emailAddress}</TableCell>
+              <TableCell sx={{ color: 'text.secondary' }}>{order.addressLine}</TableCell>
               <TableCell sx={{ color: 'text.secondary' }}>
                 {formatDate(order.createdAt)}
               </TableCell>
@@ -66,7 +74,8 @@ export default function OrdersPage() {
             </TableRow>
           ))}
         </TableBody>
-      </Table>
-    </Box>
+        </Table>
+        </TableContainer>
+    </>
   )
 }
