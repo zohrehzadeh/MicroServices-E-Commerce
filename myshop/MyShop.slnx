@@ -3,5 +3,16 @@
     <Project Path="src/MyShop.Api/MyShop.Api.csproj" />
     <Project Path="src/MyShop.AppHost/MyShop.AppHost.csproj" />
     <Project Path="src/MyShop.ServiceDefaults/MyShop.ServiceDefaults.csproj" />
+    <Project Path="src/MyShop.Shared/MyShop.Shared.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Basket/">
+    <Project Path="src/Modules/Basket/MyShop.Modules.Basket.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/MyShop.Modules.Catalog.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Ordering/">
+    <Project Path="src/Modules/Ordering/MyShop.Modules.Ordering.csproj" />
   </Folder>
 </Solution>

@@ -17,6 +17,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyShop.ServiceDefaults\MyShop.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Modules\Catalog\MyShop.Modules.Catalog.csproj" />
+    <ProjectReference Include="..\Modules\Basket\MyShop.Modules.Basket.csproj" />
+    <ProjectReference Include="..\Modules\Ordering\MyShop.Modules.Ordering.csproj" />
   </ItemGroup>
 
 </Project>
