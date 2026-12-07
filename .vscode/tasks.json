@@ -2,6 +2,21 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "db: fix sql volume",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}/myshop/scripts/fix-sql-volume.ps1"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
       "label": "dev: aspire",
       "type": "process",
       "command": "dotnet",
@@ -9,6 +24,8 @@
       "options": {
         "cwd": "${workspaceFolder}/myshop"
       },
+      "dependsOrder": "sequence",
+      "dependsOn": ["db: fix sql volume"],
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
