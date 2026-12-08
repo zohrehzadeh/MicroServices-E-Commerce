@@ -2,6 +2,21 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "dev: kill stale processes",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Get-Process -Name 'MyShop.Api','MyShop.AppHost' -ErrorAction SilentlyContinue | Stop-Process -Force"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
       "label": "db: fix sql volume",
       "type": "process",
       "command": "powershell",
@@ -25,7 +40,7 @@
         "cwd": "${workspaceFolder}/myshop"
       },
       "dependsOrder": "sequence",
-      "dependsOn": ["db: fix sql volume"],
+      "dependsOn": ["dev: kill stale processes", "db: fix sql volume"],
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
