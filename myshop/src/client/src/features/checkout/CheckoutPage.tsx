@@ -10,6 +10,7 @@ import { checkout, orderErrorMessage } from '../../../services/order'
 import type { CheckoutForm } from '../../../services/order'
 import { useAppDispatch, useAppSelector } from '../../store/store'
 import { fetchCart, selectCart } from '../basket/cartSlice'
+import { usePageTitle } from '../../lib/usePageTitle'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
@@ -18,6 +19,7 @@ export default function CheckoutPage() {
   const cart = useAppSelector(selectCart)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  usePageTitle('Checkout')
   const [error, setError] = useState('')
   const [placing, setPlacing] = useState(false)
   const [placed, setPlaced] = useState(false)

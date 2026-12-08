@@ -11,6 +11,7 @@ import { cartErrorMessage } from '../../../services/shoppingCart'
 import { useAppDispatch } from '../../store/store'
 import { addToCart } from '../basket/cartSlice'
 import { ink, gold } from '../../../styles/theme'
+import { usePageTitle } from '../../lib/usePageTitle'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
@@ -37,6 +38,7 @@ export default function ProductsPage() {
   const navigate = useNavigate()
   const category = params.get('category') ?? 'Great deals'
   const dispatch = useAppDispatch()
+  usePageTitle(category)
 
   const visible = useMemo(() => {
     if (!products) return []

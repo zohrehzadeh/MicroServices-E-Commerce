@@ -8,6 +8,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 
 import { getOrder, orderErrorMessage } from '../../../services/order'
 import type { OrderDetail } from '../../types/order'
+import { usePageTitle } from '../../lib/usePageTitle'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
@@ -23,6 +24,7 @@ export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>()
   const [order, setOrder] = useState<OrderDetail | null>(null)
   const [error, setError] = useState('')
+  usePageTitle(order ? `Order ${order.id.slice(0, 8)}` : 'Order details')
 
   useEffect(() => {
     if (!id) return

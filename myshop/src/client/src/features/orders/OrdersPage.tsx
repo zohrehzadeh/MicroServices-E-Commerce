@@ -7,6 +7,7 @@ import {
 } from '@mui/material'
 
 import { getOrders, orderErrorMessage } from '../../../services/order'
+import { usePageTitle } from '../../lib/usePageTitle'
 import type { OrderSummary } from '../../types/orderSummary'
 
 const formatPrice = (price: number) =>
@@ -23,6 +24,7 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderSummary[] | null>(null)
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  usePageTitle('Orders')
 
   useEffect(() => {
     const controller = new AbortController()

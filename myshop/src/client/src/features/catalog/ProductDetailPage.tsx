@@ -16,6 +16,7 @@ import type { Product } from '../../types/ProductResponse'
 import { useAppDispatch } from '../../store/store'
 import { addToCart } from '../basket/cartSlice'
 import { ink, gold } from '../../../styles/theme'
+import { usePageTitle } from '../../lib/usePageTitle'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
@@ -28,6 +29,7 @@ export default function ProductDetailPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [qty, setQty] = useState(1)
+  usePageTitle(product?.name)
 
   useEffect(() => {
     if (!id) return

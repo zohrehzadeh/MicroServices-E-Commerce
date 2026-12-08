@@ -12,6 +12,7 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import { cartErrorMessage } from '../../../services/shoppingCart'
 import { useAppDispatch, useAppSelector } from '../../store/store'
 import { changeItemQuantity, fetchCart, removeItem, selectCart } from './cartSlice'
+import { usePageTitle } from '../../lib/usePageTitle'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
@@ -22,6 +23,7 @@ export default function CartPage() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const [error, setError] = useState('')
+  usePageTitle('Cart')
 
   useEffect(() => {
     void dispatch(fetchCart())
