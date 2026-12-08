@@ -142,7 +142,7 @@ export default function HomePage() {
               color: 'transparent',
             }}
           >
-            The my shop Promise: refurbished without the risk
+            The My Shop Promise: refurbished without the risk
           </Typography>
           <Grid container spacing={4}>
             {promise.map(p => (

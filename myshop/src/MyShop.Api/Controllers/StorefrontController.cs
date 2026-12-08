@@ -9,7 +9,7 @@ namespace MyShop.Api.Controllers
         IReadOnlyList<ServiceLinkResponse> Services);
 
     [ApiController]
-    [Route("api/storefront")]
+    [Route("api/[controller]")]
     public sealed class StorefrontController : ApiControllerBase
     {
         private static readonly StorefrontResponse Content = new(

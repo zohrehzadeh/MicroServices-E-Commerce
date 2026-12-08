@@ -1,13 +1,13 @@
 import { Button } from '@mui/material'
 
-interface CategoryPillProps {
+interface NavButtonProps {
   label: string
-  onClick?: () => void
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
   active?: boolean
   hoverColor?: string
 }
 
-export function CategoryPill({ label, onClick, active = false, hoverColor = '#d4f96a' }: CategoryPillProps) {
+export function NavButton({ label, onClick, active = false, hoverColor = '#d4f96a' }: NavButtonProps) {
   return (
     <Button
       size="small"

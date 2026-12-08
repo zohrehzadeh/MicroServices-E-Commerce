@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 
-const BASE_TITLE = 'My shop — refurbished tech'
+const BASE_TITLE = 'My Shop — refurbished tech'
 
 export function usePageTitle(title?: string) {
   useEffect(() => {
-    document.title = title ? `${title} · My shop` : BASE_TITLE
+    document.title = title ? `${title} · My Shop` : BASE_TITLE
   }, [title])
 }

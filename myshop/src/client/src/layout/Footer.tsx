@@ -25,7 +25,7 @@ export default function Footer() {
       </Box>
       <Divider sx={{ my: 3 }} />
       <Typography sx={{ textAlign: 'center', fontSize: 12, color: 'text.secondary' }}>
-        My shop — Let's make a better planet.
+        My Shop — Let's make a better planet.
       </Typography>
     </Box>
   )
