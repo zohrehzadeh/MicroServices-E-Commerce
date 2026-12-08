@@ -20,6 +20,7 @@ builder.Services.AddOpenApi();
 builder.AddCatalogRegistration();
 builder.AddBasketRegistration();
 builder.AddOrderingRegistration();
+builder.AddRedisOutputCache("cache");
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -37,6 +38,8 @@ if (app.Environment.IsDevelopment())
 app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 
 app.UseAuthorization();
+
+app.UseOutputCache();
 
 app.MapControllers();
 

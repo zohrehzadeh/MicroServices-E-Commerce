@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Logging;
 using MyShop.Modules.Catalog.Dtos;
 using MyShop.Modules.Catalog.Models;
@@ -14,6 +15,7 @@ namespace MyShop.Modules.Catalog.Controllers
         ILogger<ProductsController> logger) : ApiControllerBase
     {
         [HttpGet]
+        [OutputCache(Duration = 300, Tags = ["catalog"])]
         public async Task<ActionResult<IReadOnlyList<ProductResponse>>> Get(CancellationToken cancellationToken)
         {
             try
@@ -42,11 +44,12 @@ namespace MyShop.Modules.Catalog.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Post(Product request, CancellationToken cancellationToken)
+        public async Task<ActionResult> Post(Product request, [FromServices] IOutputCacheStore store, CancellationToken cancellationToken)
         {
             try
             {
                 await catalogService.AddProductAsync(request, cancellationToken);
+                await store.EvictByTagAsync("catalog", cancellationToken);
                 return Ok();
             }
             catch (Exception ex)
@@ -56,13 +59,14 @@ namespace MyShop.Modules.Catalog.Controllers
         }
 
         [HttpPut("{id:guid}")]
-        public async Task<ActionResult> Put(Guid id, Product request, CancellationToken cancellationToken)
+        public async Task<ActionResult> Put(Guid id, Product request, [FromServices] IOutputCacheStore store, CancellationToken cancellationToken)
         {
             try
             {
-                return await catalogService.UpdateProductAsync(id, request, cancellationToken)
-                    ? Ok()
-                    : NotFound($"Product {id} was not found.");
+                if (!await catalogService.UpdateProductAsync(id, request, cancellationToken))
+                    return NotFound($"Product {id} was not found.");
+                await store.EvictByTagAsync("catalog", cancellationToken);
+                return Ok();
             }
             catch (Exception ex)
             {
@@ -71,13 +75,14 @@ namespace MyShop.Modules.Catalog.Controllers
         }
 
         [HttpDelete("{id:guid}")]
-        public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
+        public async Task<ActionResult> Delete(Guid id, [FromServices] IOutputCacheStore store, CancellationToken cancellationToken)
         {
             try
             {
-                return await catalogService.DeleteProductAsync(id, cancellationToken)
-                    ? Ok()
-                    : NotFound($"Product {id} was not found.");
+                if (!await catalogService.DeleteProductAsync(id, cancellationToken))
+                    return NotFound($"Product {id} was not found.");
+                await store.EvictByTagAsync("catalog", cancellationToken);
+                return Ok();
             }
             catch (Exception ex)
             {

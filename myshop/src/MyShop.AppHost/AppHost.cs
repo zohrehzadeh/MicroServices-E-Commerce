@@ -8,9 +8,16 @@ var sql = builder.AddSqlServer("sql", password: sqlPassword)
 
 var database = sql.AddDatabase("shopdb", "MyShop");
 
+var cache = builder.AddRedis("cache")
+    .WithDataVolume("myshop-redis-data")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithRedisInsight();
+
 var api = builder.AddProject<Projects.MyShop_Api>("api")
     .WithReference(database)
-    .WaitFor(database);
+    .WaitFor(database)
+    .WithReference(cache)
+    .WaitFor(cache);
 
 builder.AddViteApp("web", "../client")
     .WithReference(api)
