@@ -1,23 +1,49 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Alert, Box, Button, Paper, Skeleton, Snackbar, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, Typography,
+  Alert, Box, Button, Card, CardContent, CardMedia, Chip, Grid,
+  Skeleton, Snackbar, Typography,
 } from '@mui/material'
-import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart'
+import AddShoppingCartOutlinedIcon from '@mui/icons-material/AddShoppingCartOutlined'
 import { getProducts } from '../../../services/products'
 import type { Product } from '../../types/ProductResponse'
 import { cartErrorMessage } from '../../../services/shoppingCart'
 import { useAppDispatch } from '../../store/store'
 import { addToCart } from '../basket/cartSlice'
+import { ink, gold } from '../../../styles/theme'
 
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)
+
+const categoryKeywords: Record<string, string[]> = {
+  'Great deals': [],
+  iPhone: ['iphone'],
+  Android: ['galaxy', 'pixel'],
+  iPad: ['ipad'],
+  MacBook: ['macbook'],
+  'Windows Laptops': ['windows', 'surface'],
+  AirPods: ['airpods'],
+  'Gaming consoles': ['playstation', 'ps5', 'switch', 'xbox'],
+  Smartwatches: ['watch'],
+  'Home appliances': ['dyson', 'airwrap', 'purifier'],
+  TVs: ['tv', 'hisense', 'qled', 'qned', 'cinebeam', 'probeam', 'monitor', 'lg '],
+}
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[] | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const category = params.get('category') ?? 'Great deals'
   const dispatch = useAppDispatch()
+
+  const visible = useMemo(() => {
+    if (!products) return []
+    const keys = categoryKeywords[category] ?? []
+    if (keys.length === 0) return products
+    return products.filter(p => keys.some(k => p.name.toLowerCase().includes(k)))
+  }, [products, category])
 
   const handleAdd = async (product: Product) => {
     try {
@@ -36,66 +62,74 @@ export default function ProductsPage() {
       })
   }, [])
 
-  if (error) return <Alert severity="error">{error}</Alert>
-  if (products === null) return <Skeleton variant="rounded" height={320} />
+  if (error) return <Alert severity="error" sx={{ m: 4 }}>{error}</Alert>
 
   return (
-    <>
-      <Typography variant="h5" sx={{ mb: 2, display: 'flex', justifyContent: 'center' }}>Products</Typography>
-      {products.length === 0 ? <Typography>No products yet.</Typography> : (
-        <TableContainer component={Paper} variant="outlined">
-          <Table size="medium" stickyHeader>
-            <TableHead>
-              <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Image</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Description</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 600 }}>Price</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 600 }}>Action</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {products.map(product => (
-                <TableRow
-                  key={product.id}
-                  hover
-                  sx={{ '&:last-child td': { borderBottom: 0 } }}
-                >
-                  <TableCell>
-                    <img
-                      src={`/images/${product.imageUrl}`}
-                      alt={product.name}
-                      width={48}
-                      height={48}
-                      style={{ borderRadius: 8, objectFit: 'cover', display: 'block' }}
-                    />
-                  </TableCell>
-                  <TableCell sx={{ fontWeight: 500 }}>{product.name}</TableCell>
-                  <TableCell sx={{ color: 'text.secondary', maxWidth: 420 }}>
-                    <Typography variant="body2" sx={{ color: 'inherit' }} noWrap>
-                      {product.description}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 600 }}>
-                    {formatPrice(product.price)}
-                  </TableCell>
-                  <TableCell align="right">
+    <Box sx={{ px: { xs: 2, md: 4 }, pt: 4, maxWidth: 1400, mx: 'auto' }}>
+      <Typography variant="h4" sx={{ mb: 0.5 }}>{category}</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
+        {visible.length} {visible.length === 1 ? 'result' : 'results'} · refurbished · 1-year warranty
+      </Typography>
+
+      {products === null ? (
+        <Grid container spacing={3}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Grid key={i} size={{ xs: 12, sm: 6, md: 3 }}>
+              <Skeleton variant="rounded" height={260} />
+            </Grid>
+          ))}
+        </Grid>
+      ) : visible.length === 0 ? (
+        <Typography>No products in this category yet.</Typography>
+      ) : (
+        <Grid container spacing={3}>
+          {visible.map(product => (
+            <Grid key={product.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+              <Card
+                variant="outlined"
+                onClick={() => navigate(`/products/${product.id}`)}
+                sx={{ height: '100%', display: 'flex', flexDirection: 'column', cursor: 'pointer', '&:hover': { boxShadow: 3 } }}
+              >
+                <Box sx={{ position: 'relative', bgcolor: '#f4f4f6' }}>
+                  <CardMedia
+                    component="img"
+                    image={`/images/${product.imageUrl}`}
+                    alt={product.name}
+                    sx={{ height: 180, objectFit: 'contain', p: 2 }}
+                  />
+                  <Chip
+                    label="Good"
+                    size="small"
+                    sx={{ position: 'absolute', top: 12, left: 12, bgcolor: gold, color: ink }}
+                  />
+                </Box>
+                <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, flexGrow: 1 }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: 15 }}>{product.name}</Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
+                    {product.description}
+                  </Typography>
+                  <Box sx={{ mt: 'auto', pt: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Box>
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>From</Typography>
+                      <Typography sx={{ fontWeight: 800, fontSize: 18 }}>{formatPrice(product.price)}</Typography>
+                    </Box>
                     <Button
-                      variant="outlined"
+                      variant="contained"
                       size="small"
-                      startIcon={<AddShoppingCartIcon />}
-                      onClick={() => handleAdd(product)}
+                      startIcon={<AddShoppingCartOutlinedIcon />}
+                      onClick={e => { e.stopPropagation(); handleAdd(product) }}
                     >
-                      Add to Cart
+                      Add
                     </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
       )}
+
       <Snackbar open={!!notice} autoHideDuration={2500} onClose={() => setNotice('')} message={notice} />
-    </>
+    </Box>
   )
 }

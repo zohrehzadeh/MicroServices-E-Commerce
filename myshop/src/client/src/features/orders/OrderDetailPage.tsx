@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import {
-  Alert, Box, Button, CircularProgress,  Paper, Table, TableBody,
+  Alert, Button, CircularProgress,  Paper, Table, TableBody,
   TableCell, TableContainer, TableFooter, TableHead, TableRow, Typography,
 } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'

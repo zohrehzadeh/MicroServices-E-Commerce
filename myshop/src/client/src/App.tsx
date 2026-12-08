@@ -2,10 +2,11 @@ import { Provider } from 'react-redux'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
-import Typography from '@mui/material/Typography'
 import { theme } from '../styles/theme'
 import AppLayout from './layout/AppLayout.tsx'
+import HomePage from './features/home/HomePage.tsx'
 import ProductsPage from './features/catalog/ProductsPage.tsx'
+import ProductDetailPage from './features/catalog/ProductDetailPage.tsx'
 import CartPage from './features/basket/CartPage.tsx'
 import OrdersPage from './features/orders/OrdersPage.tsx'
 import OrderDetailPage from './features/orders/OrderDetailPage.tsx'
@@ -20,20 +21,14 @@ export default function App() {
         <BrowserRouter>
           <AppLayout>
             <Routes>
-              <Route path="/" element={<Typography variant="h5">Welcome to MyShop</Typography>} />
+              <Route path="/" element={<HomePage />} />
               <Route path="/products" element={<ProductsPage />} />
+              <Route path="/products/:id" element={<ProductDetailPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/orders/:id" element={<OrderDetailPage />} />
-              <Route
-                path="/about"
-                element={(
-                  <Typography variant="body1">
-                    MyShop — a .NET 10, React, and SQL Server monolith with Aspire orchestration.
-                  </Typography>
-                )}
-              />
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AppLayout>
