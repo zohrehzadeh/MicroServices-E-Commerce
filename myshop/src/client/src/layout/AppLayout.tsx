@@ -9,7 +9,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Header />
 
       {/* Page content */}
-      <Box component="main" sx={{ flexGrow: 1 }}>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          width: '100%',
+          maxWidth: 1800,
+          mx: 'auto',
+          px: { xs: 2, md: 4 },
+          py: { xs: 3, md: 5 },
+        }}
+      >
         {children}
       </Box>
 

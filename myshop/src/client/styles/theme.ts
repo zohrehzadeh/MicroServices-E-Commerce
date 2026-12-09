@@ -12,18 +12,18 @@ export const theme = createTheme({
   palette: {
     primary: { main: ink, contrastText: '#ffffff' },
     secondary: { main: lime, contrastText: ink },
-    background: { default: '#ffffff', paper: '#ffffff' },
-    text: { primary: ink, secondary: '#5a5f7a' },
-    divider: '#e4e5ec',
+    background: { default: '#fbfbfd', paper: '#ffffff' },
+    text: { primary: '#1d1d1f', secondary: '#6e6e73' },
+    divider: 'rgba(0,0,0,0.08)',
   },
   typography: {
-    fontFamily: '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-    h4: { fontWeight: 800, letterSpacing: '-0.02em' },
-    h5: { fontWeight: 800, letterSpacing: '-0.02em' },
+    fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif',
+    h4: { fontWeight: 700, letterSpacing: '-0.02em' },
+    h5: { fontWeight: 700, letterSpacing: '-0.02em' },
     h6: { fontWeight: 700, letterSpacing: '-0.01em' },
-    button: { textTransform: 'none', fontWeight: 700 },
+    button: { textTransform: 'none', fontWeight: 600 },
   },
-  shape: { borderRadius: 16 },
+  shape: { borderRadius: 12 },
   components: {
     MuiCssBaseline: {
       styleOverrides: {

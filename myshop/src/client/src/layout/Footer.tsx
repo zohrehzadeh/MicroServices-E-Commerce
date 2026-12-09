@@ -10,7 +10,7 @@ const footerColumns: { title: string; links: string[] }[] = [
 
 export default function Footer() {
   return (
-    <Box component="footer" sx={{ bgcolor: '#f4f4f6', mt: 6, pt: 6, pb: 4, px: { xs: 2, md: 4 } }}>
+    <Box component="footer" sx={{ bgcolor: '#f5f5f7', mt: 6, pt: 6, pb: 4, px: { xs: 2, md: 4 } }}>
       <Box sx={{ maxWidth: 1200, mx: 'auto', display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 4 }}>
         {footerColumns.map(col => (
           <Box key={col.title}>
