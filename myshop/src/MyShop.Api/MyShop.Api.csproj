@@ -21,6 +21,7 @@
     <ProjectReference Include="..\Modules\Catalog\MyShop.Modules.Catalog.csproj" />
     <ProjectReference Include="..\Modules\Basket\MyShop.Modules.Basket.csproj" />
     <ProjectReference Include="..\Modules\Ordering\MyShop.Modules.Ordering.csproj" />
+    <ProjectReference Include="..\Modules\Identity\MyShop.Modules.Identity.csproj" />
   </ItemGroup>
 
 </Project>

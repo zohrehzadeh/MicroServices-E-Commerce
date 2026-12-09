@@ -1,6 +1,9 @@
-using MyShop.Modules.Catalog;
-using MyShop.Modules.Basket;
+
+
 using MyShop.Modules.Ordering;
+using MyShop.Modules.Identity;
+using MyShop.Modules.Basket;
+using MyShop.Modules.Catalog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +23,7 @@ builder.Services.AddOpenApi();
 builder.AddCatalogRegistration();
 builder.AddBasketRegistration();
 builder.AddOrderingRegistration();
+builder.AddIdentityRegistration();
 builder.AddRedisOutputCache("cache");
 var app = builder.Build();
 
@@ -33,10 +37,11 @@ if (app.Environment.IsDevelopment())
     await app.UseCatalogRegistrationAsync();
     await app.UseBasketRegistrationAsync();
     await app.UseOrderingRegistrationAsync();
+    await app.UseIdentityRegistrationAsync();
 }
 
 app.UseCors(policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseOutputCache();

@@ -12,6 +12,9 @@
   <Folder Name="/src/Modules/Catalog/">
     <Project Path="src/Modules/Catalog/MyShop.Modules.Catalog.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/MyShop.Modules.Identity.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Ordering/">
     <Project Path="src/Modules/Ordering/MyShop.Modules.Ordering.csproj" />
   </Folder>
