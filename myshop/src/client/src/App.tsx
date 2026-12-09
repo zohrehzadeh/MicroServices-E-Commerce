@@ -11,6 +11,7 @@ import CartPage from './features/basket/CartPage.tsx'
 import OrdersPage from './features/orders/OrdersPage.tsx'
 import OrderDetailPage from './features/orders/OrderDetailPage.tsx'
 import CheckoutPage from './features/checkout/CheckoutPage.tsx'
+import AccountPage from './features/AccountPage.tsx'
 import { store } from './store/store.ts'
 
 export default function App() {
@@ -26,6 +27,9 @@ export default function App() {
               <Route path="/products/:id" element={<ProductDetailPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/create-account" element={<AccountPage key="register" mode="register" />} />
+              <Route path="/signin" element={<AccountPage key="signin" mode="signin" />} />
+              <Route path="/confirm-email" element={<AccountPage key="confirm" mode="confirm" />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/orders/:id" element={<OrderDetailPage />} />
 

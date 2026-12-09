@@ -34,7 +34,7 @@ export default function Header() {
         {/* Right — actions */}
         <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'flex-end' }}>
           <IconButtonWithBadge icon={<ReceiptLongOutlinedIcon />} onClick={() => navigate('/orders')} title="Orders" />
-          <IconButtonWithBadge icon={<PersonOutlineOutlinedIcon />} title="Account" />
+          <IconButtonWithBadge icon={<PersonOutlineOutlinedIcon />} onClick={() => navigate('/signin')} title="Account" />
           <IconButtonWithBadge
             icon={<ShoppingCartOutlinedIcon />}
             badgeContent={itemCount}
