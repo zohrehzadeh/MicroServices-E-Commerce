@@ -17,8 +17,9 @@ export function NavButton({ label, onClick, active = false, hoverColor = '#d4f96
         fontWeight: active ? 700 : 600,
         fontSize: 13,
         whiteSpace: 'nowrap',
-        border: active ? '2px solid #ffc93f' : 'none',
-        bgcolor: active ? '#fff8e7' : 'transparent',
+        borderRadius: 0,
+        borderBottom: active ? '2px solid #ffc93f' : '2px solid transparent',
+        bgcolor: 'transparent',
         '&:hover': { bgcolor: hoverColor },
       }}
     >
