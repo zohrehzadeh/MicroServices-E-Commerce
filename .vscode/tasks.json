@@ -8,7 +8,7 @@
       "args": [
         "-NoProfile",
         "-Command",
-        "Get-Process -Name 'MyShop.Api','MyShop.AppHost' -ErrorAction SilentlyContinue | Stop-Process -Force"
+        "$ErrorActionPreference = 'Stop'; try { $targets = @(Get-Process | Where-Object { $_.ProcessName -in @('MyShop.Api', 'MyShop.AppHost') }); foreach ($target in $targets) { Stop-Process -InputObject $target -Force; $target.WaitForExit() }; exit 0 } catch { Write-Error $_ -ErrorAction Continue; exit 1 }"
       ],
       "problemMatcher": [],
       "presentation": {
