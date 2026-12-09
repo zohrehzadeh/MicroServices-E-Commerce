@@ -4,7 +4,7 @@ import type { OrderSummary } from "../src/types/orderSummary";
 import type { OrderDetail } from "../src/types/order";
 
 export async function getOrders(signal?: AbortSignal): Promise<OrderSummary[]> {
-  const response = await httpClient.get<OrderSummary[]>('/order', { signal })
+  const response = await httpClient.get<OrderSummary[]>('/orders', { signal })
   return response.data
 }
 
