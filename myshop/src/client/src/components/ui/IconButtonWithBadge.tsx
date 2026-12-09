@@ -3,7 +3,7 @@ import { IconButton, Badge } from '@mui/material'
 interface IconButtonWithBadgeProps {
   icon: React.ReactNode
   badgeContent?: number
-  onClick?: () => void
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
   title?: string
   badgeColor?: string
   badgeTextColor?: string
@@ -19,8 +19,9 @@ export function IconButtonWithBadge({
 }: IconButtonWithBadgeProps) {
   return (
     <IconButton onClick={onClick} title={title}>
-      {badgeContent && badgeContent > 0 ? (
+      {badgeContent !== undefined ? (
         <Badge
+          showZero
           badgeContent={badgeContent}
           sx={{ '& .MuiBadge-badge': { bgcolor: badgeColor, color: badgeTextColor, fontWeight: 700 } }}
         >

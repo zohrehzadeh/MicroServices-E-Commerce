@@ -130,13 +130,24 @@ namespace MyShop.Modules.Identity.Controllers
 
         [HttpGet("me")]
         [Authorize]
-        public IActionResult Me()
+        public async Task<IActionResult> Me()
         {
-            return Ok(new
+            try
             {
-                email = User.Identity?.Name,
-                emailConfirmed = User.HasClaim("EmailConfirmed", "true") // refined next step
-            });
+                var user = await _userManager.GetUserAsync(User);
+                if (user is null)
+                    return Unauthorized();
+
+                return Ok(new
+                {
+                    email = user.Email,
+                    emailConfirmed = user.EmailConfirmed
+                });
+            }
+            catch (Exception ex)
+            {
+                return ErrorResponse(_logger, ex, "An error occurred while loading the account.");
+            }
         }
 
 

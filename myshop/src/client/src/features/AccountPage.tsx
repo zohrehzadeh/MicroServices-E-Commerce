@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   Alert, Box, Button, Checkbox, Divider, FormControlLabel, IconButton,
   InputAdornment, Link, Paper, Stack, TextField, Typography,
@@ -8,12 +8,19 @@ import {
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
-import { accountErrorMessage, confirmEmail, registerAccount, signIn } from '../../services/account'
+import { accountErrorMessage, confirmEmail, registerAccount } from '../../services/account'
+import { signInAccount } from './account/accountSlice'
+import { useAppDispatch } from '../store/store'
 import { usePageTitle } from '../lib/usePageTitle'
 
 type Mode = 'register' | 'signin' | 'confirm'
 
 export default function AccountPage({ mode }: { mode: Mode }) {
+  const dispatch = useAppDispatch()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const returnTo = (location.state as { from?: { pathname: string; search: string; hash: string } } | null)
+    ?.from
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeatPassword, setRepeatPassword] = useState('')
@@ -49,9 +56,8 @@ export default function AccountPage({ mode }: { mode: Mode }) {
         setRegistered(true)
         if (import.meta.env.DEV) setToken(result.devConfirmationToken ?? '')
       } else {
-        await signIn({ email, password, rememberMe })
-        setPassword('')
-        setSuccess('You’re signed in. Welcome back to My Shop!')
+        await dispatch(signInAccount({ email, password, rememberMe })).unwrap()
+        navigate(returnTo ? `${returnTo.pathname}${returnTo.search}${returnTo.hash}` : '/', { replace: true })
       }
     } catch (error) {
       setError(accountErrorMessage(error))

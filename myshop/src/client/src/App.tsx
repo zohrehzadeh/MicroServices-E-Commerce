@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Provider } from 'react-redux'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ThemeProvider } from '@mui/material/styles'
@@ -12,7 +13,35 @@ import OrdersPage from './features/orders/OrdersPage.tsx'
 import OrderDetailPage from './features/orders/OrderDetailPage.tsx'
 import CheckoutPage from './features/checkout/CheckoutPage.tsx'
 import AccountPage from './features/AccountPage.tsx'
-import { store } from './store/store.ts'
+import RequireAuth from './features/account/RequireAuth.tsx'
+import { fetchCurrentUser } from './features/account/accountSlice.ts'
+import { store, useAppDispatch } from './store/store.ts'
+
+function AppRoutes() {
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    void dispatch(fetchCurrentUser())
+  }, [dispatch])
+
+  return (
+    <AppLayout>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/products/:id" element={<ProductDetailPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
+        <Route path="/create-account" element={<AccountPage key="register" mode="register" />} />
+        <Route path="/signin" element={<AccountPage key="signin" mode="signin" />} />
+        <Route path="/confirm-email" element={<AccountPage key="confirm" mode="confirm" />} />
+        <Route path="/orders" element={<RequireAuth><OrdersPage /></RequireAuth>} />
+        <Route path="/orders/:id" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppLayout>
+  )
+}
 
 export default function App() {
   return (
@@ -20,22 +49,7 @@ export default function App() {
       <CssBaseline />
       <Provider store={store}>
         <BrowserRouter>
-          <AppLayout>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/products" element={<ProductsPage />} />
-              <Route path="/products/:id" element={<ProductDetailPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/create-account" element={<AccountPage key="register" mode="register" />} />
-              <Route path="/signin" element={<AccountPage key="signin" mode="signin" />} />
-              <Route path="/confirm-email" element={<AccountPage key="confirm" mode="confirm" />} />
-              <Route path="/orders" element={<OrdersPage />} />
-              <Route path="/orders/:id" element={<OrderDetailPage />} />
-
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </AppLayout>
+          <AppRoutes />
         </BrowserRouter>
       </Provider>
     </ThemeProvider>

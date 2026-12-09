@@ -7,6 +7,11 @@ export interface AccountRequest {
   rememberMe?: boolean
 }
 
+export interface CurrentUser {
+  email: string | null
+  emailConfirmed: boolean
+}
+
 export async function registerAccount(request: AccountRequest) {
   const response = await httpClient.post<{ message: string; devConfirmationToken?: string }>('/account/register', request)
   return response.data
@@ -18,6 +23,15 @@ export async function signIn(request: AccountRequest) {
 
 export async function confirmEmail(email: string, token: string) {
   await httpClient.post('/account/confirm', { email, token })
+}
+
+export async function getCurrentUser(signal?: AbortSignal) {
+  const response = await httpClient.get<CurrentUser>('/account/me', { signal })
+  return response.data
+}
+
+export async function signOut() {
+  await httpClient.post('/account/logout')
 }
 
 export function accountErrorMessage(error: unknown): string {
