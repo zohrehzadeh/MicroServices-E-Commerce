@@ -1,6 +1,6 @@
-import { useState, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { AppBar, Toolbar, Typography, Box, Divider, Menu, MenuItem } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { SearchInput, IconButtonWithBadge } from '../components/ui'
 import { CategoryNav } from '../features/catalog/components/CategoryNav'
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined'
@@ -17,6 +17,18 @@ export default function Header() {
   const itemCount = useAppSelector(selectCartCount)
   const currentUser = useAppSelector(selectCurrentUser)
   const [accountAnchor, setAccountAnchor] = useState<HTMLButtonElement | null>(null)
+  const [searchParams] = useSearchParams()
+  const [query, setQuery] = useState('')
+
+  // Keep the field in sync with the URL (?q=...), including browser back/forward.
+  useEffect(() => {
+    setQuery(searchParams.get('q') ?? '')
+  }, [searchParams])
+
+  const submitSearch = (term: string) => {
+    const trimmed = term.trim()
+    navigate(trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : '/products')
+  }
 
   const openAccountMenu = (event: MouseEvent<HTMLButtonElement>) => {
     if (currentUser) {
@@ -52,7 +64,12 @@ export default function Header() {
         </Box>
 
         {/* Center — search */}
-        <SearchInput placeholder="Search refurbished tech" />
+        <SearchInput
+          placeholder="Search products or prices"
+          value={query}
+          onChange={setQuery}
+          onSubmit={submitSearch}
+        />
 
         {/* Right — actions */}
         <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'flex-end' }}>

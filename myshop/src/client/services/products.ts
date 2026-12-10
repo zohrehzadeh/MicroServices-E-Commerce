@@ -2,9 +2,12 @@ import { isAxiosError, isCancel } from "axios";
 import type { Product } from "../src/types/ProductResponse";
 import { httpClient } from "../src/lib/httpClient";
 
-export const getProducts = async (signal?: AbortSignal): Promise<Product[]> => {
+export const getProducts = async (search?: string, signal?: AbortSignal): Promise<Product[]> => {
   try {
-    const response = await httpClient.get<Product[]>("/products", { signal });
+    const response = await httpClient.get<Product[]>("/products", {
+      signal,
+      params: search ? { search } : undefined,
+    });
     return response.data;
   } catch (error) {
     if (isCancel(error)) throw error;

@@ -37,11 +37,36 @@ namespace MyShop.Modules.Catalog.Services
         }
 
         public async Task<IReadOnlyList<ProductResponse>> GetProductsAsync(
+            string? search,
             CancellationToken cancellationToken)
         {
             try
             {
-                return await db.Products
+                var query = db.Products.AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(search))
+                {
+                    var term = search.Trim();
+
+                    if (decimal.TryParse(
+                            term,
+                            System.Globalization.NumberStyles.Number,
+                            System.Globalization.CultureInfo.InvariantCulture,
+                            out var price)
+                        || decimal.TryParse(term, out price))
+                    {
+                        query = query.Where(p => p.Price == price);
+                    }
+                    else
+                    {
+                        var pattern = $"%{term}%";
+                        query = query.Where(p =>
+                            EF.Functions.Like(p.Name, pattern)
+                            || EF.Functions.Like(p.Description, pattern));
+                    }
+                }
+
+                return await query
                     .Select(p => ToResponse(p))
                     .ToListAsync(cancellationToken);
             }

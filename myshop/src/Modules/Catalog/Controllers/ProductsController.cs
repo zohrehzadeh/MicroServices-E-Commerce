@@ -16,11 +16,13 @@ namespace MyShop.Modules.Catalog.Controllers
     {
         [HttpGet]
         [OutputCache(Duration = 300, Tags = ["catalog"])]
-        public async Task<ActionResult<IReadOnlyList<ProductResponse>>> Get(CancellationToken cancellationToken)
+        public async Task<ActionResult<IReadOnlyList<ProductResponse>>> Get(
+            [FromQuery] string? search,
+            CancellationToken cancellationToken)
         {
             try
             {
-                var products = await catalogService.GetProductsAsync(cancellationToken);
+                var products = await catalogService.GetProductsAsync(search, cancellationToken);
                 return Ok(products);
             }
             catch (Exception ex)

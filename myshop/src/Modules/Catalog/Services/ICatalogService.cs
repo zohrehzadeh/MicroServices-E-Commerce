@@ -6,6 +6,7 @@ namespace MyShop.Modules.Catalog.Services
     public interface ICatalogService
     {
         Task<IReadOnlyList<ProductResponse>> GetProductsAsync(
+            string? search,
             CancellationToken cancellationToken);
         Task<ProductResponse?> GetProductAsync(Guid id,
             CancellationToken cancellationToken);

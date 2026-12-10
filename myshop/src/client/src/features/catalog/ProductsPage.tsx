@@ -37,8 +37,9 @@ export default function ProductsPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const category = params.get('category') ?? 'Great deals'
+  const query = params.get('q')?.trim() ?? ''
   const dispatch = useAppDispatch()
-  usePageTitle(category)
+  usePageTitle(query ? `Search: ${query}` : category)
 
   const visible = useMemo(() => {
     if (!products) return []
@@ -57,18 +58,19 @@ export default function ProductsPage() {
   }
 
   useEffect(() => {
-    getProducts()
+    setProducts(null)
+    getProducts(query || undefined)
       .then(setProducts)
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : 'Unable to load products')
       })
-  }, [])
+  }, [query])
 
   if (error) return <Alert severity="error" sx={{ m: 4 }}>{error}</Alert>
 
   return (
     <Box sx={{ px: { xs: 2, md: 4 }, pt: 4, maxWidth: 1400, mx: 'auto' }}>
-      <Typography variant="h4" sx={{ mb: 0.5 }}>{category}</Typography>
+      <Typography variant="h4" sx={{ mb: 0.5 }}>{query ? `Results for “${query}”` : category}</Typography>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3 }}>
         {visible.length} {visible.length === 1 ? 'result' : 'results'} · refurbished · 1-year warranty
       </Typography>
@@ -82,7 +84,7 @@ export default function ProductsPage() {
           ))}
         </Grid>
       ) : visible.length === 0 ? (
-        <Typography>No products in this category yet.</Typography>
+        <Typography>{query ? `No products match “${query}”.` : 'No products in this category yet.'}</Typography>
       ) : (
         <Grid container spacing={3}>
           {visible.map(product => (
