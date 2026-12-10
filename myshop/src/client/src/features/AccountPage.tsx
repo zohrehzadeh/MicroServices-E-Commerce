@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Alert, Box, Button, Checkbox, Divider, FormControlLabel, IconButton,
   InputAdornment, Link, Paper, Stack, TextField, Typography,
@@ -19,6 +19,7 @@ export default function AccountPage({ mode }: { mode: Mode }) {
   const dispatch = useAppDispatch()
   const location = useLocation()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const returnTo = (location.state as { from?: { pathname: string; search: string; hash: string } } | null)
     ?.from
   const [email, setEmail] = useState('')
@@ -35,6 +36,14 @@ export default function AccountPage({ mode }: { mode: Mode }) {
   const creating = mode === 'register' && !registered
   const title = confirming ? 'Confirm your email' : creating ? 'Create an account' : 'Sign in'
   usePageTitle(title)
+
+  // Confirmation links from email carry ?email=...&token=...
+  useEffect(() => {
+    if (mode === 'confirm') {
+      setEmail(searchParams.get('email') ?? '')
+      setToken(searchParams.get('token') ?? '')
+    }
+  }, [mode, searchParams])
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

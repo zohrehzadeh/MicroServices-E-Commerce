@@ -3,12 +3,14 @@ using MyShop.Modules.Basket.Services;
 using MyShop.Modules.Ordering.Data;
 using MyShop.Modules.Ordering.Dtos;
 using Microsoft.Extensions.Logging;
+using MyShop.Shared.Email;
 
 namespace MyShop.Modules.Ordering.Services
 {
     public class OrderService(
         OrderingDbContext db,
         IBasketService basket,
+        IEmailSender emailSender,
         ILogger<OrderService> logger) : IOrderService
     {
         private const string UserName = "guest";
@@ -131,6 +133,41 @@ namespace MyShop.Modules.Ordering.Services
                 {
                     logger.LogInformation("OrderService: Order {OrderId} was created.", order.Id);
                 }
+
+                try
+                {
+                    var rows = string.Join("", order.Items.Select(i =>
+                        $"<tr><td style=\"padding:4px 8px\">{i.ProductName}</td>" +
+                        $"<td style=\"padding:4px 8px;text-align:center\">{i.Quantity}</td>" +
+                        $"<td style=\"padding:4px 8px;text-align:right\">{i.Price:C}</td></tr>"));
+
+                    await emailSender.SendAsync(
+                        request.EmailAddress,
+                        $"My Shop order {order.Id} confirmed",
+                        $"""
+                        <p>Hi {request.FirstName}, thanks for your order!</p>
+                        <table style="border-collapse:collapse">
+                          <tr style="border-bottom:1px solid #ddd">
+                            <th style="padding:4px 8px;text-align:left">Product</th>
+                            <th style="padding:4px 8px">Qty</th>
+                            <th style="padding:4px 8px;text-align:right">Price</th>
+                          </tr>
+                          {rows}
+                          <tr style="border-top:1px solid #ddd;font-weight:bold">
+                            <td colspan="2" style="padding:4px 8px">Total</td>
+                            <td style="padding:4px 8px;text-align:right">{order.TotalPrice:C}</td>
+                          </tr>
+                        </table>
+                        <p>Ship to: {request.AddressLine}</p>
+                        """,
+                        cancellationToken);
+                }
+                catch (Exception sendError)
+                {
+                    logger.LogWarning(sendError,
+                        "OrderService: Order {OrderId} created but the summary email could not be sent.", order.Id);
+                }
+
                 return CheckoutResult.Success(order.Id);
             }
             catch (DbUpdateConcurrencyException ex)

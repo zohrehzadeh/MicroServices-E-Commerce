@@ -1,6 +1,7 @@
 
 
 using MyShop.Modules.Ordering;
+using MyShop.Shared.Email;
 using MyShop.Modules.Identity;
 using MyShop.Modules.Basket;
 using MyShop.Modules.Catalog;
@@ -24,6 +25,7 @@ builder.AddCatalogRegistration();
 builder.AddBasketRegistration();
 builder.AddOrderingRegistration();
 builder.AddIdentityRegistration();
+builder.Services.AddShopEmail(builder.Configuration);
 builder.AddRedisOutputCache("cache");
 var app = builder.Build();
 

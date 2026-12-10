@@ -6,7 +6,7 @@ import {
 } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 
-import { checkout, orderErrorMessage } from '../../../services/order'
+import { checkout, createPaymentSession, orderErrorMessage } from '../../../services/order'
 import type { CheckoutForm } from '../../../services/order'
 import { useAppDispatch, useAppSelector } from '../../store/store'
 import { fetchCart, selectCart } from '../basket/cartSlice'
@@ -45,9 +45,11 @@ export default function CheckoutPage() {
   const placeOrder = async () => {
     setPlacing(true)
     try {
-      await checkout(form)
+      const { orderId } = await checkout(form)
+      const { url } = await createPaymentSession(orderId)
       await dispatch(fetchCart()).unwrap()
       setPlaced(true)
+      window.location.assign(url)
     } catch (error) {
       setError(orderErrorMessage(error, 'Unable to place order'))
     } finally {

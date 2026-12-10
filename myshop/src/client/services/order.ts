@@ -9,7 +9,7 @@ export async function getOrders(signal?: AbortSignal): Promise<OrderSummary[]> {
 }
 
 export async function getOrder(id: string, signal?: AbortSignal): Promise<OrderDetail> {
-  const response = await httpClient.get<OrderDetail>(`/order/${id}`, { signal })
+  const response = await httpClient.get<OrderDetail>(`/orders/${id}`, { signal })
   return response.data
 }
 
@@ -22,6 +22,11 @@ export interface CheckoutForm {
 
 export async function checkout(form: CheckoutForm): Promise<{ orderId: string }> {
   const response = await httpClient.post<{ orderId: string }>('/checkout', form)
+  return response.data
+}
+
+export async function createPaymentSession(orderId: string): Promise<{ url: string }> {
+  const response = await httpClient.post<{ url: string }>('/payments/checkout-session', { orderId })
   return response.data
 }
 

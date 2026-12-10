@@ -19,9 +19,12 @@ var api = builder.AddProject<Projects.MyShop_Api>("api")
     .WithReference(cache)
     .WaitFor(cache);
 
-builder.AddViteApp("web", "../client")
+var web = builder.AddViteApp("web", "../client")
     .WithReference(api)
     .WithEnvironment("API_HTTP", api.GetEndpoint("http"))
+    .WithHttpsEndpoint(port: 5173)
     .WaitFor(api);
+
+api.WithEnvironment("Client__BaseUrl", web.GetEndpoint("https"));
 
 builder.Build().Run();

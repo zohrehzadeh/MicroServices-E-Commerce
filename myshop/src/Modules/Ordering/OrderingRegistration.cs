@@ -18,6 +18,7 @@ public static class OrderingRegistration
                 ?? throw new InvalidOperationException("ConnectionStrings:shopdb is missing.")));
 
         builder.Services.AddScoped<IOrderService, OrderService>();
+        builder.Services.AddScoped<IPaymentService, StripePaymentService>();
         // builder.Services.AddScoped<IDataSeeder, OrderingDataSeeder>();
         return builder;
     }

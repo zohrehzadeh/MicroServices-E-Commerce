@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using MyShop.Modules.Identity.Dtos;
 using MyShop.Modules.Identity.Models;
+using MyShop.Shared.Email;
 using MyShop.Shared.Infrastructure;
 
 namespace MyShop.Modules.Identity.Controllers
@@ -15,6 +17,8 @@ namespace MyShop.Modules.Identity.Controllers
     public sealed class AccountController(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
+        IEmailSender emailSender,
+        IConfiguration configuration,
         ILogger<AccountController> logger) : ApiControllerBase
     {
         private readonly UserManager<ApplicationUser> _userManager = userManager;
@@ -46,11 +50,33 @@ namespace MyShop.Modules.Identity.Controllers
                 }
 
                 var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                // TODO (next step): send `token` via email. For local dev we return it
-                // temporarily so the flow can be tested without a mail server.
+                var clientBaseUrl = configuration["Client:BaseUrl"]
+                    ?? $"{Request.Scheme}://{Request.Host}";
+                var confirmationUrl =
+                    $"{clientBaseUrl}/confirm-email" +
+                    $"?email={Uri.EscapeDataString(user.Email!)}" +
+                    $"&token={Uri.EscapeDataString(token)}";
+
+                try
+                {
+                    await emailSender.SendAsync(
+                        user.Email!,
+                        "Confirm your My Shop account",
+                        $"""
+                        <p>Thanks for creating a My Shop account.</p>
+                        <p><a href="{confirmationUrl}">Confirm your email</a></p>
+                        <p>If the link doesn't work, paste this URL into your browser:<br/>{confirmationUrl}</p>
+                        """);
+                }
+                catch (Exception sendError)
+                {
+                    logger.LogWarning(sendError,
+                        "AccountController: Confirmation email could not be sent to {Email}.", user.Email);
+                }
+
                 return Ok(new
                 {
-                    message = "Registration successful. Please confirm your email before signing in.",
+                    message = "Registration successful. Please check your email to confirm your account.",
                     devConfirmationToken = token
                 });
             }
